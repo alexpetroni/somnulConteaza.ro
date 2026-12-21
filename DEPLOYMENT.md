@@ -135,6 +135,27 @@ node build        # serves HTTP on PORT (default 3000)
   keep that default — the app enforces tighter per-endpoint caps on top
   (32 KiB chat, 16 KiB quiz submissions).
 
+### As a container
+
+The root `Dockerfile` builds the same adapter-node server. No configuration
+is baked in; pass the §2 matrix at runtime (`--env-file` takes values
+literally, so no quotes around them):
+
+```bash
+docker build --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t somnul-conteaza .
+docker build --target tools -t somnul-conteaza-tools .     # the pnpm operator commands
+
+docker run --rm --env-file prod.env somnul-conteaza-tools pnpm launch:check --target=node
+docker run --rm --env-file prod.env somnul-conteaza-tools pnpm db:migrate   # every deploy
+docker run --rm --env-file prod.env somnul-conteaza-tools pnpm seed:base    # first deploy
+docker run -d --restart unless-stopped --env-file prod.env -p 127.0.0.1:3000:3000 somnul-conteaza
+```
+
+Everything else in this section still applies: a TLS proxy in front,
+`ADDRESS_HEADER`, and a machine cron for §9. `docker-compose.app.yml` is a
+LOCAL stack (committed dev credentials, `IMAGE_PROVIDER=direct`); do not
+expose it.
+
 ### Client IPs behind the proxy (rate limiting)
 
 Login, chat, quiz-submit and public-email rate limits key on the client IP.

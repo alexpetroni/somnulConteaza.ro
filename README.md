@@ -31,6 +31,13 @@ pnpm gate                              # the gate + pnpm audit --prod --audit-le
 pnpm test:e2e                          # builds, then playwright against :4173
 ```
 
+Or run the whole site in Docker, with nothing else installed (`docs/RUNBOOK.md`
+§ "Everything in Docker"):
+
+```sh
+docker compose -f docker-compose.app.yml up -d --build --wait   # http://localhost:8080
+```
+
 Environment lives in the root `.env` (see `.env.example`); `SITE_ID=sleep` is
 the only site. This project's compose stack listens on 5434 / 9010 / 9011.
 See `docs/RUNBOOK.md` for the full command list and environment quirks.

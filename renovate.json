@@ -15,6 +15,11 @@
 			"allowedVersions": "/^16\\./"
 		},
 		{
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["node"],
+			"allowedVersions": "/^24[.-]/"
+		},
+		{
 			"matchDatasources": ["node-version"],
 			"allowedVersions": "24"
 		}

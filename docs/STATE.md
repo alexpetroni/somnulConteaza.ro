@@ -9,6 +9,15 @@ phases — is `docs/CHANGELOG.md`; the map is `docs/ARCHITECTURE.md`
 
 ## Where we are
 
+- **Docker (2026-12-21, branch `shopless`).** A root `Dockerfile` (targets
+  `runtime` and `tools`) and `docker-compose.app.yml` run the whole site in
+  containers: Postgres, MinIO, a one-shot init (migrate, bucket, `seed:base`)
+  and the app on :8080. The stack never reads service URLs or credentials
+  from the root `.env`. `docs/RUNBOOK.md` § "Everything in Docker",
+  `DEPLOYMENT.md` § "As a container". `node-version.spec.ts` now covers the
+  Dockerfile. Deferred: building the image in CI, a cron sidecar. Open, not
+  caused by this: `pnpm audit --prod --audit-level=high` now fails on new
+  advisories (among them `better-auth`), so `pnpm gate` is red.
 - **Renamed to Somnul Contează, domain `somnulconteaza.ro` (2026-12-11,
   branch `shopless`).** The site config now says `name: 'Somnul Contează'`
   and `domain: 'somnulconteaza.ro'`, and email goes from

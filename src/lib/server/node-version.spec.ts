@@ -30,6 +30,11 @@ describe('Node version pins agree', () => {
 		expect(pkg.engines.node).toBe('>=24');
 	});
 
+	it('every Node stage of the Dockerfile is Node 24', () => {
+		const majors = [...read('Dockerfile').matchAll(/^FROM node:(\d+)/gm)].map((m) => Number(m[1]));
+		expect(new Set(majors)).toEqual(new Set([NODE_MAJOR]));
+	});
+
 	it('renovate keeps the node datasource on 24', () => {
 		const renovate = JSON.parse(read('renovate.json')) as {
 			packageRules: Array<{ matchDatasources?: string[]; allowedVersions?: string }>;

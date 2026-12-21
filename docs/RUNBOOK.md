@@ -37,6 +37,36 @@ pnpm db:migrate && pnpm db:check && pnpm storage:init && pnpm db:seed
 pnpm db:migrate && pnpm db:status     # second run is a no-op, status clean
 ```
 
+## Everything in Docker
+
+```bash
+docker compose -f docker-compose.app.yml up -d --build --wait    # → http://localhost:8080
+docker compose -f docker-compose.app.yml logs -f app
+docker compose -f docker-compose.app.yml run --rm --no-deps init \
+  pnpm user:create -- --email you@example.com --role admin       # prompts for the password
+docker compose -f docker-compose.app.yml exec db psql -U better better_sleep
+docker compose -f docker-compose.app.yml down                    # add -v to also delete the data
+```
+
+Needs only Docker: no Node, pnpm or `.env` on the host. It is a separate
+compose project (`somnul-conteaza`) with its own volumes, so it runs next to
+the host-dev stack above. The one-shot `init` service migrates, creates the
+bucket and runs `seed:base` on every `up` (idempotent); `app` starts after it.
+
+- **It ignores the root `.env`**, which may hold live credentials: database
+  and storage are pinned to the stack's own containers. App options go in
+  `.env.docker` (git-ignored, overrides `docker/app.env`), e.g.
+  `CHAT_PROVIDER=anthropic` + `ANTHROPIC_API_KEY=…`.
+- Ports: `APP_PORT` (8080) and `MEDIA_PORT` (9020), from the shell; both
+  listen on 127.0.0.1 only. Postgres is not published.
+- Media is at `http://media.localhost:9020`: uploads are presigned by the
+  server and PUT by the browser, so one hostname must work from both.
+  Browsers resolve `*.localhost` to the local machine; in the network it is
+  an alias of MinIO.
+- `GIT_COMMIT=$(git rev-parse HEAD)` in front of the `up --build` makes
+  `/api/health` report the commit (otherwise `unknown`).
+- Nothing calls the cron routes here. Deploying the image: `DEPLOYMENT.md` §3.
+
 ## Commands (repo root)
 
 | Command | What / notes |

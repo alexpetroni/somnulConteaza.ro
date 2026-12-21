@@ -1,0 +1,35 @@
+# Secrets never enter the build context (the root .env files carry live
+# credentials); containers get their configuration at runtime.
+.env
+.env.*
+runner.env
+**/.env
+**/.env.*
+
+.git
+.github
+.claude
+.vscode
+.vercel
+.phase-runner
+.run
+.initialData
+docs
+*.md
+!content/README.md
+
+# Host builds and installs
+**/node_modules
+.pnpm-store
+**/.svelte-kit
+**/dist
+build
+src/lib/paraglide
+**/test-results
+**/playwright-report
+*.log
+
+Dockerfile
+.dockerignore
+docker-compose*.yml
+docker
